@@ -1,0 +1,9 @@
+name = "erdos307"
+version = "0.1.0"
+defaultTargets = ["Erdos307"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "Erdos307"

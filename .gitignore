@@ -1,0 +1,18 @@
+# Lean / Lake build caches
+lean_project/.lake/
+
+# Compiled C++ binaries
+search_cpp/exact_search
+search_cpp/crt_hunter
+*.o
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+tests/.pytest_cache/
+*.egg-info/
+.venv/
+
+# OS
+.DS_Store

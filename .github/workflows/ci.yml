@@ -1,0 +1,78 @@
+name: Euclid Erdős #307 CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Pure Lean 4 Kernel Build, C++20 Self-Tests & Adversarial Math QA
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache Lean 4 toolchain (~/.elan) and Lake build (lean_project/.lake)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            lean_project/.lake
+          key: ${{ runner.os }}-euclid-erdos-307-${{ hashFiles('lean_project/lean-toolchain', 'lean_project/lakefile.toml', 'lean_project/lake-manifest.json') }}
+          restore-keys: |
+            ${{ runner.os }}-euclid-erdos-307-
+
+      - name: Install elan & activate pinned Lean 4 toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          if ! command -v elan >/dev/null 2>&1; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+              | sh -s -- -y --default-toolchain none
+          fi
+          TOOLCHAIN="$(tr -d '[:space:]' < lean_project/lean-toolchain)"
+          elan toolchain install "$TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Ensure C++20 compiler (clang++) is available
+        shell: bash
+        run: |
+          clang++ --version
+
+      - name: Install Python QA dependencies
+        shell: bash
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install pytest numpy scipy
+
+      - name: Build Pure Lean 4 Library (warningAsError = true)
+        shell: bash
+        working-directory: lean_project
+        run: |
+          lake build Erdos307
+
+      - name: Build C++20 Search Engines (zero warnings) & Run Positive Controls
+        shell: bash
+        working-directory: search_cpp
+        run: |
+          make -B all
+          ./exact_search --self-test
+          ./crt_hunter --self-test
+
+      - name: Run Adversarial Formal-Methods, C++ & Math QA Suite
+        shell: bash
+        run: |
+          pytest -v tests/test_erdos307.py
