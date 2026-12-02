@@ -10,7 +10,7 @@ $$\left(\sum_{p \in P} \frac{1}{p}\right)\left(\sum_{q \in Q} \frac{1}{q}\right)
 
 ## 1. Executive Summary
 
-Two independent, zero-external-dependency native C++20 multi-threaded search engines (12 threads, compiled with `-std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -pthread`) attacked Erdős Problem #307 from complementary angles, exploiting the **Fundamental Duality Theorem** ($A(P)=D_Q \land B(Q)=D_P$), the **Exact $q^2$-Duality Theorem** ($\sum_{p\in P} p^{-1} \equiv q \pmod{q^2}$ for every $q \in Q$), the **AM-GM Global Primorial Bound** ($|P|+|Q| \ge 59$, $\max(P\cup Q) \ge 277$, $D_P D_Q \ge 277\# > 8.77 \times 10^{112}$, both $D_P, D_Q > 2.89 \times 10^{56}$, i.e. $\ge 188$ bits), and **exact $O(1)$ 1-prime, 2-prime, and $(1+1)$-split tail-completion formulas**.
+Two independent, zero-external-dependency native C++20 multi-threaded search engines (12 threads, compiled with `-std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -pthread`) attacked Erdős Problem #307 from complementary angles, exploiting the **Fundamental Duality Theorem** ($A(P)=D_Q \land B(Q)=D_P$), the **Exact $q^2$-Duality Theorem** ($\sum_{p\in P} p^{-1} \equiv q \pmod{q^2}$ for every $q \in Q$), the **AM-GM Global Primorial Bound** ($|P|+|Q| \ge 59$, $\max(P\cup Q) \ge 277$, $D_P D_Q \ge \prod_{p \le 277} p > 8.77 \times 10^{112}$, both $D_P, D_Q > 2.89 \times 10^{56}$, i.e. $\ge 188$ bits), and **exact $O(1)$ 1-prime, 2-prime, and $(1+1)$-split tail-completion formulas**.
 
 | Engine & File | Machine Precision | Self-Test Positive Controls | Primary Coverage | Exact Solutions |
 | :--- | :--- | :--- | :--- | :---: |
@@ -26,14 +26,14 @@ All JSON outputs (`research/exact_search_results.json` and `research/crt_hunter_
 Writing $D_P = \prod_{p\in P} p$, $A(P) = \sum_{p\in P} (D_P/p)$ and $D_Q = \prod_{q\in Q} q$, $B(Q) = \sum_{q\in Q} (D_Q/q)$:
 
 1. **Fundamental Duality:** Because $\gcd(A(P), D_P) = \gcd(B(Q), D_Q) = 1$,
-   $$S(P) S(Q) = 1 \iff A(P) = D_Q \;\land\; B(Q) = D_P,$$
+   $$S(P) S(Q) = 1 \iff A(P) = D_Q  \quad \land \quad  B(Q) = D_P,$$
    forcing $P \cap Q = \emptyset$ and squarefreeness of $A(P)$ and $B(Q)$.
 2. **Exact $q^2$-Duality Theorem:** For every $q \in Q$, $B(Q) \equiv D_Q/q \pmod q$, so substituting $B(Q)=D_P$ and $D_Q=A(P)$ yields
    $$D_P \equiv \frac{A(P)}{q} \pmod q \iff A(P) \equiv q D_P \pmod{q^2} \iff \sum_{p\in P} p^{-1} \equiv q \pmod{q^2},$$
    and symmetrically $\sum_{q\in Q} q^{-1} \equiv p \pmod{p^2}$ for every $p \in P$.
    - *Exhaustive pruning win:* During trial division of $A(P)$, each small prime factor $q \mid A(P)$ must satisfy $(A(P)/q) \equiv D_P \pmod q$ — automatically rejecting $q^2 \mid A(P)$ and eliminating a fraction $1 - 1/q$ of non-solutions in $O(1)$ without factoring.
    - *CRT Meet-in-the-Middle win:* For any target core $Q_0$ with $M = \prod_{q\in Q_0} q$, Chinese Remainder Theorem produces a **unique target $T(Q_0) \pmod{M^2}$**, boosting congruence-hit probability by **$M^2$** (up to $3.36 \times 10^{15}\times$) while automatically enforcing $M \mid A(P)$, $q^2 \nmid A(P)$, and $B(Q) \equiv D_P \pmod M$.
-3. **Exact AM-GM Primorial Lower Bound:** Since $S(P)S(Q)=1$ and $S(P)\neq 1$, $S(P\cup Q) = S(P)+S(Q) > 2$. Because $\sum_{i=1}^{58} 1/p_i < 2 < \sum_{i=1}^{59} 1/p_i$ ($p_{59} = 277$), every solution satisfies $D_P D_Q = D_P A(P) = D_P^2 S(P) \ge 277\# > 8.77 \times 10^{112}$ ($\log_2(277\#) \approx 375.188770$), $|P|+|Q| \ge 59$, and $\min(D_P, D_Q) > 2.89 \times 10^{56}$ ($\ge 188$ bits). Consequently, 128-bit arithmetic cannot hold any actual solution; both engines use exact `u256`/`u512` or arbitrary-precision `BigUInt`.
+3. **Exact AM-GM Primorial Lower Bound:** Since $S(P)S(Q)=1$ and $S(P)\neq 1$, $S(P\cup Q) = S(P)+S(Q) > 2$. Because $\sum_{i=1}^{58} 1/p_i < 2 < \sum_{i=1}^{59} 1/p_i$ ($p_{59} = 277$), every solution satisfies $D_P D_Q = D_P A(P) = D_P^2 S(P) \ge \prod_{p \le 277} p > 8.77 \times 10^{112}$ ($\log_2(\prod_{p \le 277} p) \approx 375.188770$), $|P|+|Q| \ge 59$, and $\min(D_P, D_Q) > 2.89 \times 10^{56}$ ($\ge 188$ bits). Consequently, 128-bit arithmetic cannot hold any actual solution; both engines use exact `u256`/`u512` or arbitrary-precision `BigUInt`.
 4. **Exact $O(1)$ Tail Completion Formulas:** Given disjoint $(P_0, Q_0)$ with $K = D_{P_0} D_{Q_0} - A(P_0) B(Q_0) > 0$:
    - *1-prime completion ($P_0 \cup \{p\}$):* reduced gap $u/v = K / (D_{P_0} B(Q_0))$ has $u = 1$ and $v$ prime $\notin P_0 \cup Q_0$.
    - *2-prime completion ($P_0 \cup \{p_1, p_2\}$):* reduced gap $u/v$ has discriminant $u^2 - 4v = d^2 > 0$ with $(u \pm d)/2$ distinct primes $\notin P_0 \cup Q_0$.
@@ -49,7 +49,7 @@ Telemetry source: `research/exact_search_results.json` (12 threads, `exact_solut
 
 All **7 / 7** positive controls passed (`all_passed: true`):
 - `arithmetic_and_factoring_ok: true` — exact `u256`/`u512` arithmetic, deterministic Miller-Rabin Carmichael rejection, Pollard-Rho factorization, and squarefree verification.
-- `am_gm_primorial_bound_ok: true` — exact `u512` verification of $\sum_{i=1}^{58} 1/p_i < 2 < \sum_{i=1}^{59} 1/p_i$ ($277\#$).
+- `am_gm_primorial_bound_ok: true` — exact `u512` verification of $\sum_{i=1}^{58} 1/p_i < 2 < \sum_{i=1}^{59} 1/p_i$ (primorial `277#`).
 - `relaxed_target_regimeA_ok: true` and `relaxed_target_regimeB_ok: true` — exact rediscovery of planted relaxed-target solutions in Regimes A and B.
 - `relaxed_target_regimeC_ok: true` — exact 1-prime, 2-prime, and $(1+1)$-split completion positive controls.
 - `barbeau_semiprime_identity_ok: true` — verification of an exact 57-term Barbeau-style squarefree semiprime Egyptian fraction identity ($\sum 1/n_i = 1$).
@@ -62,10 +62,10 @@ All **7 / 7** positive controls passed (`all_passed: true`):
 
 | Metric | Direct Cross-Check ($N = 26$, $p_{26}=101$) | Full Exhaustive Run ($N = 43$, $p_{43}=191$) |
 | :--- | ---: | ---: |
-| Uses AM-GM Primorial Pruning | `false` | `true` ($\log_2(277\#) = 375.188770$) |
+| Uses AM-GM Primorial Pruning | `false` | `true` ($\log_2(\prod_{p \le 277} p) = 375.188770$) |
 | Total Subsets $2^N$ | $67{,}108{,}864$ | $8{,}796{,}093{,}022{,}208$ |
 | Subsets Covered ($|X| \ge 2$) | $67{,}108{,}837$ | $8{,}796{,}093{,}022{,}164$ |
-| Pruned by Exact AM-GM ($D_X^2 S(X) < 277\#$) | — | $8{,}790{,}870{,}106{,}353$ |
+| Pruned by Exact AM-GM ($D_X^2 S(X) < \prod_{p \le 277} p$) | — | $8{,}790{,}870{,}106{,}353$ |
 | Leaves Surviving AM-GM | — | $5{,}222{,}915{,}855$ |
 | Passed Global Bound | — | $1{,}503{,}367{,}206$ |
 | Passed Stage-1 ($q^2$-Duality + $U(23, R)$) | $0$ | $97{,}540{,}552$ |

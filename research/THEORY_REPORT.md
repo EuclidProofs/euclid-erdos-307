@@ -1,7 +1,7 @@
 # Algebraic & Analytic Number Theory Report: Erdős Problem #307
 
 **Problem (Barbeau 1976; Erdős–Graham 1980):** Do there exist two finite sets of primes $P$ and $Q$ such that
-$$S(P)\cdot S(Q) \;=\; \left(\sum_{p\in P}\frac{1}{p}\right)\left(\sum_{q\in Q}\frac{1}{q}\right) \;=\; 1\,?$$
+$$S(P)\cdot S(Q)  \quad = \quad  \left(\sum_{p\in P}\frac{1}{p}\right)\left(\sum_{q\in Q}\frac{1}{q}\right)  \quad = \quad  1?$$
 
 **Status:** Open. All theorems and quantitative bounds below are proved rigorously and computationally verified via exact `fractions.Fraction` and arbitrary-precision integer assertions in `research/theory_307.py` (exit code `0`).
 
@@ -10,14 +10,14 @@ $$S(P)\cdot S(Q) \;=\; \left(\sum_{p\in P}\frac{1}{p}\right)\left(\sum_{q\in Q}\
 ## Executive Summary of Key Theoretical Findings
 
 1. **Fundamental Duality & Universal $q^2$-Duality:** Writing $D_P = \prod_{p\in P} p$, $A(P) = D_P S(P)$, $D_Q = \prod_{q\in Q} q$, $B(Q) = D_Q S(Q)$, we have $\gcd(A(P), D_P) = \gcd(B(Q), D_Q) = 1$ unconditionally, so
-   $$S(P)S(Q) = 1 \;\Longleftrightarrow\; A(P) = D_Q \;\text{ and }\; B(Q) = D_P.$$
+   $$S(P)S(Q) = 1  \quad \Longleftrightarrow \quad  A(P) = D_Q  \quad \text{ and } \quad  B(Q) = D_P.$$
    This automatically forces $P \cap Q = \emptyset$, $A(P)$ and $B(Q)$ squarefree, $S(P) \notin \mathbb{Z}_{>0}$, and (WLOG) $S(P) > 1 > S(Q) = 1/S(P)$. Moreover, for **every** $q \in Q$:
-   $$A(P) \equiv q D_P \pmod{q^2} \;\Longleftrightarrow\; S(P) \equiv q \pmod{q^2} \text{ in } \mathbb{Z}_q,$$
+   $$A(P) \equiv q D_P \pmod{q^2}  \quad \Longleftrightarrow \quad  S(P) \equiv q \pmod{q^2} \text{ in } \mathbb{Z}_q,$$
    and symmetrically $B(Q) \equiv p D_Q \pmod{p^2}$ for every $p \in P$. This upgrades CRT divisibility searches from modulus $M = D_{Q_0}$ to $M^2 = D_{Q_0}^2$.
 
 2. **Exact AM-GM Global Size Bounds (188-Bit Minimum):** Disjointness plus $S(P)S(Q)=1$ with $S(P)\neq 1$ forces $S(P\cup Q) = S(P) + S(Q) > 2$. Since $\sum_{i=1}^{58} 1/p_i = 1.998740\ldots < 2 < 2.002350\ldots = \sum_{i=1}^{59} 1/p_i$ ($p_{59}=277$), **every** solution $(P, Q)$ satisfies:
    - $|P| + |Q| \ge 59$ and $\max(P \cup Q) \ge 277$,
-   - $D_P D_Q \ge 277\# > 8.771\times 10^{112}$ ($376$ bits),
+   - $D_P D_Q \ge \prod_{p \le 277} p > 8.771\times 10^{112}$ ($376$ bits),
    - **Both** $D_P > 2.890\times 10^{56}$ ($\ge 188$ bits) **and** $D_Q > 2.961\times 10^{56}$ ($\ge 188$ bits).
    In particular, **no solution can fit in 64-bit or 128-bit (`__int128`) integers**; any search capable of witnessing a true solution must use $\ge 256$-bit / BigInt arithmetic.
 
@@ -31,7 +31,7 @@ $$S(P)\cdot S(Q) \;=\; \left(\sum_{p\in P}\frac{1}{p}\right)\left(\sum_{q\in Q}\
 4. **Zero Local / Congruence Obstructions (Universal Local Satisfiability):** While exact 2-adic, mod-4, mod-8, mod-3, mod-9, and mod-$r^2$ identities strongly constrain $(P, Q)$, we **prove** via Dirichlet's theorem on primes in arithmetic progressions that for **every** modulus $M \ge 1$ and **every** disjoint 3-way split of $\operatorname{supp}(M)$, there exist finite disjoint prime sets $(P, Q)$ satisfying $A(P) \equiv D_Q \pmod M$ and $B(Q) \equiv D_P \pmod M$ with exact squarefree prime-power valuations. This is constructively witnessed in `research/theory_307.py` for all $27/27$ splits mod $1800 = 2^3\cdot 3^2\cdot 5^2$, all $27/27$ splits mod $1176 = 2^3\cdot 3\cdot 7^2$, and all $81/81$ splits mod $1260 = 2^2\cdot 3^2\cdot 5\cdot 7$. **No purely congruence or $p$-adic argument can disprove Erdős #307.**
 
 5. **Exact Local-Corrected Saddle-Point Heuristic ($E(x) \sim C_{307}\ln x \to \infty$):** Computing the local singular series $\delta_r = (r+1)/(r+2)$ at every prime $r$ cancels the naive weight $(1 + 2/r)$ to exactly $(1 + 2/r)\cdot\frac{r+1}{r+2} = 1 + \frac{1}{r}$, reconciling the symmetric joint model with the single-sided $P$-enumeration model. Both predict:
-   $$E(x) \sim C_{307}\,\ln x \;\longrightarrow\; \infty \quad (x \to \infty), \qquad C_{307} \approx 10^{-87.97}.$$
+   $$E(x) \sim C_{307} \ln x  \quad \longrightarrow \quad  \infty \quad (x \to \infty), \qquad C_{307} \approx 10^{-87.97}.$$
    The heuristic predicts **infinitely many solutions asymptotically**, yet explains why #307 remains open after 50 years: the first unstructured solution is predicted around $\ln x \sim 10^{88.0}$, while the densest finite search regime lies at balanced splits $t = S(P) \to 1^+$, $|P| \approx |Q| \approx 30\text{--}33$, $D_P, D_Q \approx 10^{58}\text{--}10^{65}$, where balanced partitions of $\{2,\dots,29\}$ outperform unbalanced partitions like $\{2,3,5\}$ vs $\{7,\dots,29\}$ by $> 10^{13}\times$.
 
 ---
@@ -47,7 +47,7 @@ For every finite nonempty set of primes $P$, $\gcd(A(P), D_P) = 1$. Consequently
 *Proof.* For any $p_0 \in P$, every summand $D_P/p$ with $p \neq p_0$ is divisible by $p_0$, while $D_P/p_0 = \prod_{p\in P\setminus\{p_0\}} p$ is a product of primes distinct from $p_0$, hence not divisible by $p_0$. Thus $A(P) \equiv D_P/p_0 \not\equiv 0 \pmod{p_0}$. Since $D_P$ is the product of primes in $P$, $\gcd(A(P), D_P) = 1$. If $S(P) = m \in \mathbb{Z}_{>0}$, then $D_P \mid A(P)$, forcing $D_P = 1$ ($P = \emptyset$), contradiction. $\square$
 
 ### Theorem 1.2 (Fundamental Duality)
-$$S(P)\cdot S(Q) = 1 \;\Longleftrightarrow\; A(P)B(Q) = D_P D_Q \;\Longleftrightarrow\; \big(A(P) = D_Q \;\wedge\; B(Q) = D_P\big).$$
+$$S(P)\cdot S(Q) = 1  \quad \Longleftrightarrow \quad  A(P)B(Q) = D_P D_Q  \quad \Longleftrightarrow \quad  \big(A(P) = D_Q  \quad \wedge \quad  B(Q) = D_P\big).$$
 Every solution $(P, Q)$ automatically satisfies:
 1. $P \cap Q = \emptyset$ (any $p \in P \cap Q$ divides $D_P$ and $D_Q = A(P)$, contradicting $\gcd(A(P), D_P)=1$).
 2. $A(P)$ and $B(Q)$ are squarefree (being equal to $D_Q$ and $D_P$).
@@ -70,19 +70,19 @@ equivalently $S(P) \equiv q \pmod{q^2}$ in $\mathbb{Z}_q$ (i.e., $\sum_{p\in P} 
 
 ### Theorem 2.1 (Universal Cardinality, Prime, and Bit-Width Lower Bounds)
 Every solution $(P, Q)$ to Erdős #307 (WLOG $S(P) > 1 > S(Q)$) satisfies:
-$$|P| + |Q| \ge 59, \qquad \max(P \cup Q) \ge 277, \qquad D_P D_Q \ge 277\# > 8.771 \times 10^{112}\;\text{ ($376$ bits)},$$
+$$|P| + |Q| \ge 59, \qquad \max(P \cup Q) \ge 277, \qquad D_P D_Q \ge \prod_{p \le 277} p > 8.771 \times 10^{112} \quad \text{ ($376$ bits)},$$
 and individually:
-$$D_P > 2.890 \times 10^{56}\;\text{ ($188$ bits, $\log_{10} D_P \ge 56.4609$)}, \qquad D_Q > 2.961 \times 10^{56}\;\text{ ($188$ bits, $\log_{10} D_Q \ge 56.4715$)}.$$
+$$D_P > 2.890 \times 10^{56} \quad \text{ ($188$ bits, $\log_{10} D_P \ge 56.4609$)}, \qquad D_Q > 2.961 \times 10^{56} \quad \text{ ($188$ bits, $\log_{10} D_Q \ge 56.4715$)}.$$
 
 *Proof.* Since $P \cap Q = \emptyset$, $S(P)S(Q) = 1$, and $t := S(P) > 1$:
 $$S(P \cup Q) = S(P) + S(Q) = t + \frac{1}{t} = 2 + \frac{(t-1)^2}{t} > 2.$$
 Exact `Fraction` summation over the prime sequence yields:
-$$\sum_{i=1}^{58} \frac{1}{p_i} = 1.998740043147\ldots < 2 < 2.002350151450\ldots = \sum_{i=1}^{59} \frac{1}{p_i} \qquad (p_{58} = 271,\; p_{59} = 277).$$
-Since $1/p$ is strictly decreasing, any set $U = P\cup Q$ with $S(U) > 2$ satisfies $|U| \ge 59$, $\max(U) \ge 277$, and $D_P D_Q = D_U \ge 277\#$.
-For the individual bounds, $D_Q = \sqrt{t \cdot D_P D_Q} > \sqrt{277\#} > 2.961\times 10^{56}$, while $D_P = \sqrt{D_P D_Q / t}$ is bounded by a 3-case split:
-1. $1 < t \le \frac{21}{20} = 1.05$: $D_P \ge \sqrt{277\# \cdot \frac{20}{21}} > 2.890\times 10^{56}$.
-2. $\frac{21}{20} < t \le 2$: $t + \frac{1}{t} > \frac{21}{20} + \frac{20}{21} = 2.00238095\ldots > \sum_{i=1}^{59} 1/p_i$, so $D_P D_Q \ge 281\# > 2.464\times 10^{115}$ and $D_P > \sqrt{281\# / 2} > 3.510\times 10^{57}$.
-3. $t > 2$: $S(P) > 2$ already implies $D_P \ge 277\# > 8.771\times 10^{112}$. $\square$
+$$\sum_{i=1}^{58} \frac{1}{p_i} = 1.998740043147\ldots < 2 < 2.002350151450\ldots = \sum_{i=1}^{59} \frac{1}{p_i} \qquad (p_{58} = 271, \quad  p_{59} = 277).$$
+Since $1/p$ is strictly decreasing, any set $U = P\cup Q$ with $S(U) > 2$ satisfies $|U| \ge 59$, $\max(U) \ge 277$, and $D_P D_Q = D_U \ge \prod_{p \le 277} p$.
+For the individual bounds, $D_Q = \sqrt{t \cdot D_P D_Q} > \sqrt{\prod_{p \le 277} p} > 2.961\times 10^{56}$, while $D_P = \sqrt{D_P D_Q / t}$ is bounded by a 3-case split:
+1. $1 < t \le \frac{21}{20} = 1.05$: $D_P \ge \sqrt{\prod_{p \le 277} p \cdot \frac{20}{21}} > 2.890\times 10^{56}$.
+2. $\frac{21}{20} < t \le 2$: $t + \frac{1}{t} > \frac{21}{20} + \frac{20}{21} = 2.00238095\ldots > \sum_{i=1}^{59} 1/p_i$, so $D_P D_Q \ge \prod_{p \le 281} p > 2.464\times 10^{115}$ and $D_P > \sqrt{\prod_{p \le 281} p / 2} > 3.510\times 10^{57}$.
+3. $t > 2$: $S(P) > 2$ already implies $D_P \ge \prod_{p \le 277} p > 8.771\times 10^{112}$. $\square$
 
 ---
 
@@ -106,9 +106,9 @@ Every solution $(P, Q)$ falls into exactly one of three disjoint regimes:
 
 | Regime | Parity of $(|P|, |Q|)$ | Exact Mod-4 Obstruction | Exact Global Lower Bound |
 | :--- | :--- | :--- | :--- |
-| **Case I:** $2 \in P,\; 2 \notin Q$ | $|Q|$ **even** | $n_1(Q) - n_3(Q) \equiv 2 \pmod 4$ (i.e. $n_3(Q) \equiv |Q|/2 + 1 \pmod 2$), and $n_1(P\setminus\{2\}) \equiv n_3(Q) \pmod 2$ | $|P| \ge 4,\; |P|+|Q| \ge 59,\; D_P > 2.89\times 10^{56}$ |
-| **Case II:** $2 \in Q,\; 2 \notin P$ | $|P|$ **even** | $n_1(P) - n_3(P) \equiv 2 \pmod 4$ (i.e. $n_3(P) \equiv |P|/2 + 1 \pmod 2$), and $n_1(Q\setminus\{2\}) \equiv n_3(P) \pmod 2$ | $|P| \ge 10$ (even; first 8 odd primes sum to $0.998956 < 1$), $|P|+|Q| \ge 59$ |
-| **Case III:** $2 \notin P \cup Q$ | $|P|, |Q|$ **both odd** | $n_3(Q) \equiv (|P|-1)/2 \pmod 2$ and $n_3(P) \equiv (|Q|-1)/2 \pmod 2$ | $|P|+|Q| \ge 1412,\; \max(P\cup Q) \ge 11789,\; D_P D_Q > 10^{5040.07}$ |
+| **Case I:** $2 \in P, \quad  2 \notin Q$ | $|Q|$ **even** | $n_1(Q) - n_3(Q) \equiv 2 \pmod 4$ (i.e. $n_3(Q) \equiv |Q|/2 + 1 \pmod 2$), and $n_1(P\setminus\{2\}) \equiv n_3(Q) \pmod 2$ | $|P| \ge 4, \quad  |P|+|Q| \ge 59, \quad  D_P > 2.89\times 10^{56}$ |
+| **Case II:** $2 \in Q, \quad  2 \notin P$ | $|P|$ **even** | $n_1(P) - n_3(P) \equiv 2 \pmod 4$ (i.e. $n_3(P) \equiv |P|/2 + 1 \pmod 2$), and $n_1(Q\setminus\{2\}) \equiv n_3(P) \pmod 2$ | $|P| \ge 10$ (even; first 8 odd primes sum to $0.998956 < 1$), $|P|+|Q| \ge 59$ |
+| **Case III:** $2 \notin P \cup Q$ | $|P|, |Q|$ **both odd** | $n_3(Q) \equiv (|P|-1)/2 \pmod 2$ and $n_3(P) \equiv (|Q|-1)/2 \pmod 2$ | $|P|+|Q| \ge 1412, \quad  \max(P\cup Q) \ge 11789, \quad  D_P D_Q > 10^{5040.07}$ |
 
 *Note on Case I/II mod 8:* In Case I ($2\in P$), writing $S_8(Q) = m_1(Q) + 3 m_3(Q) + 5 m_5(Q) + 7 m_7(Q)$, $B(Q) = 2 D_{P'} \pmod 8$ forces $S_8(Q) \equiv 2(-1)^{n_3(Q) + n_3(P')} \pmod 8$ and $D_Q \equiv D_{P'}(1 + 2(n_1(P') - n_3(P'))) \pmod 8$.
 
@@ -171,11 +171,11 @@ However, computing the **exact local $r$-adic density** $\delta_r$ at each prime
 - If $r \in P$ or $r \in Q$ (prob $\frac{1}{r+2}$ each): $S(Q) \equiv r/(1 + r S(P')) \pmod{r^k}$ is a unique residue mod $r^k$, probability $1/r^k$ (local factor $1$).
 
 Thus, for every prime $r$ and every $k \ge 1$:
-$$\delta_r \;=\; \frac{\frac{r}{r+2}\cdot\frac{r-1}{r^{k+1}} + \frac{2}{r+2}\cdot\frac{1}{r^k}}{1/r^k} \;=\; \frac{r+1}{r+2}, \qquad \left(1 + \frac{2}{r}\right)\delta_r \;=\; \frac{r+2}{r}\cdot\frac{r+1}{r+2} \;=\; 1 + \frac{1}{r}!$$
+$$\delta_r  \quad = \quad  \frac{\frac{r}{r+2}\cdot\frac{r-1}{r^{k+1}} + \frac{2}{r+2}\cdot\frac{1}{r^k}}{1/r^k}  \quad = \quad  \frac{r+1}{r+2}, \qquad \left(1 + \frac{2}{r}\right)\delta_r  \quad = \quad  \frac{r+2}{r}\cdot\frac{r+1}{r+2}  \quad = \quad  1 + \frac{1}{r}!$$
 This exact cancellation eliminates the spurious $(\ln x)^2$ growth and reconciles the symmetric $(P, Q)$ model with the one-sided enumeration $\sum_{P \subseteq [2,x]} 1/D_P = \prod_{p\le x}(1 + 1/p) \sim \frac{6e^\gamma}{\pi^2}\ln x$:
-$$E(x) \;\approx\; \int_1^\infty \rho_x\!\left(t, \frac{1}{t}\right)\frac{dt}{t} \;\sim\; C_{307}\,\ln x \;\longrightarrow\; \infty \qquad (x \to \infty),$$
+$$E(x)  \quad \approx \quad  \int_1^\infty \rho_x\left(t, \frac{1}{t}\right)\frac{dt}{t}  \quad \sim \quad  C_{307} \ln x  \quad \longrightarrow \quad  \infty \qquad (x \to \infty),$$
 where $\rho_x(u, v)$ is the 2D saddle-point density of the unnormalized log-partition function
-$$K_x(u, v) \;=\; \sum_{p \le x} \ln\!\left(1 - \frac{1}{p} + \frac{e^{u/p}}{p} + \frac{e^{v/p}}{p}\right).$$
+$$K_x(u, v)  \quad = \quad  \sum_{p \le x} \ln\left(1 - \frac{1}{p} + \frac{e^{u/p}}{p} + \frac{e^{v/p}}{p}\right).$$
 
 ### 6.2 Quantitative Saddle-Point Profile ($x = 500{,}000$)
 Numerically solving $\nabla K_x(u, v) = (t, 1/t)$ to machine precision (`research/theory_307.py`, Section 6) yields:
@@ -207,9 +207,9 @@ At the peak saddle point ($t \to 1^+$), every prime $p \le 71$ has inclusion pro
 ### 6.4 Exact $O(1)$ Tail-Completion Formulas for Algorithmic Engines
 Given any disjoint cores $(P_0, Q_0)$ with $K := D_{P_0} D_{Q_0} - A(P_0) B(Q_0) > 0$ (i.e., $S(P_0) S(Q_0) < 1$):
 
-1. **1-Prime Completion ($P = P_0 \cup \{p\},\; Q = Q_0$):** Solves #307 iff $D_{P_0} \mid B(Q_0)$, $K = D_{P_0}^2$, and $p = B(Q_0)/D_{P_0}$ is a prime $\notin P_0 \cup Q_0$.
-2. **2-Prime Completion ($P = P_0 \cup \{p_1, p_2\},\; Q = Q_0$, zero factoring):** Solves #307 iff $C := B(Q_0)/D_{P_0} \in \mathbb{Z}$, $S := K/D_{P_0}^2 \in \mathbb{Z}_{>0}$, $\Delta := S^2 - 4C = d^2$ ($d > 0$), and $p_{1,2} = (S \pm d)/2$ are distinct primes $\notin P_0 \cup Q_0$.
-3. **(1+1)-Split Completion ($P = P_0 \cup \{p\},\; Q = Q_0 \cup \{q\}$, Cramer's rule):** Solves #307 iff
+1. **1-Prime Completion ($P = P_0 \cup \{p\}, \quad  Q = Q_0$):** Solves #307 iff $D_{P_0} \mid B(Q_0)$, $K = D_{P_0}^2$, and $p = B(Q_0)/D_{P_0}$ is a prime $\notin P_0 \cup Q_0$.
+2. **2-Prime Completion ($P = P_0 \cup \{p_1, p_2\}, \quad  Q = Q_0$, zero factoring):** Solves #307 iff $C := B(Q_0)/D_{P_0} \in \mathbb{Z}$, $S := K/D_{P_0}^2 \in \mathbb{Z}_{>0}$, $\Delta := S^2 - 4C = d^2$ ($d > 0$), and $p_{1,2} = (S \pm d)/2$ are distinct primes $\notin P_0 \cup Q_0$.
+3. **(1+1)-Split Completion ($P = P_0 \cup \{p\}, \quad  Q = Q_0 \cup \{q\}$, Cramer's rule):** Solves #307 iff
    $$p = \frac{D_{P_0} B(Q_0) + D_{Q_0}^2}{K}, \qquad q = \frac{D_{Q_0} A(P_0) + D_{P_0}^2}{K}$$
    are both exact integers and distinct primes $\notin P_0 \cup Q_0$.
 
