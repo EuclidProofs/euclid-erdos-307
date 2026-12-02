@@ -897,8 +897,12 @@ def test_zero_personal_path_leaks_entire_repo() -> None:
     home_parent_prefix = str(Path.home().parent) + "/"
     current_user = getpass.getuser()
 
+    generic_ci_users = {"runner", "root", "ubuntu", "actions", "vscode", "codespace"}
     forbidden_substrings = {s for s in (home_str, home_parent_prefix) if len(s) >= 4}
-    forbidden_usernames = {u for u in (home_name, current_user) if len(u) >= 4}
+    forbidden_usernames = {
+        u for u in (home_name, current_user)
+        if len(u) >= 4 and u.lower() not in generic_ci_users
+    }
 
     skip_dirs = {".lake", ".git", "__pycache__", ".pytest_cache"}
     text_exts = {

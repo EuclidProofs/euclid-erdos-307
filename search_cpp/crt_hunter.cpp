@@ -47,7 +47,7 @@ namespace erdos307 {
 
 using u64 = uint64_t;
 using u32 = uint32_t;
-using u128 = unsigned __int128;
+__extension__ using u128 = unsigned __int128;
 
 // ============================================================================
 // 1. Exact Arbitrary-Precision Unsigned Integer (Base 2^64)
